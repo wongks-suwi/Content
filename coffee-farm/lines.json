@@ -1,0 +1,38 @@
+[
+ {
+  "id": "v01",
+  "text": "Every cup begins as a blossom that lasts only three days.",
+  "voice": "bf_emma",
+  "speed": 0.9
+ },
+ {
+  "id": "v02",
+  "text": "Then comes a year of rain, shade and mist, high on the mountain.",
+  "voice": "bf_emma",
+  "speed": 0.9
+ },
+ {
+  "id": "v03",
+  "text": "Cherries ripen unevenly, so each one is picked by hand.",
+  "voice": "bf_emma",
+  "speed": 0.9
+ },
+ {
+  "id": "v04",
+  "text": "Inside each one, usually just two seeds.",
+  "voice": "bf_emma",
+  "speed": 0.9
+ },
+ {
+  "id": "v05",
+  "text": "Dried in the sun, roasted, ground, and poured.",
+  "voice": "bf_emma",
+  "speed": 0.9
+ },
+ {
+  "id": "v06",
+  "text": "And somewhere, a new blossom opens.",
+  "voice": "bf_emma",
+  "speed": 0.9
+ }
+]

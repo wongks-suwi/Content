@@ -6,12 +6,12 @@ let PAPER_IMG;
 // ---------- timeline (one source for picture, voice, mix and subtitles) ----------
 const VO = [
   // id, start, dur (replaced by the real TTS durations), English, Thai
-  ['v01', 2.4, 3.7, 'Every cup begins as a blossom that lasts only three days.', 'ทุกถ้วยกาแฟเริ่มต้นจากดอกไม้ที่บานเพียงสามวัน'],
-  ['v02', 10.9, 4.0, 'Then comes a year of rain, shade and mist, high on the mountain.', 'แล้วก็ต้องรอฝน ร่มเงา และหมอกตลอดทั้งปีบนเนินเขาสูง'],
-  ['v03', 18.3, 3.7, 'Cherries ripen unevenly, so each one is picked by hand.', 'ผลกาแฟสุกไม่พร้อมกัน จึงต้องเก็บด้วยมือทีละผล'],
-  ['v04', 34.1, 2.4, 'Inside each one, usually just two seeds.', 'ในแต่ละผลมักมีเมล็ดเพียงสองเมล็ด'],
-  ['v05', 37.7, 3.4, 'Dried in the sun, roasted, ground, and poured.', 'ตากแดด คั่ว บด แล้วรินลงถ้วย'],
-  ['v06', 42.0, 2.5, 'And somewhere, a new blossom opens.', 'และที่ไหนสักแห่ง ดอกใหม่กำลังบาน'],
+  ['v01', 2.4, 3.549, 'Every cup begins as a blossom that lasts only three days.', 'ทุกถ้วยกาแฟเริ่มต้นจากดอกไม้ที่บานเพียงสามวัน'],
+  ['v02', 10.9, 3.5, 'Then comes a year of rain, shade and mist, high on the mountain.', 'แล้วก็ต้องรอฝน ร่มเงา และหมอกตลอดทั้งปีบนเนินเขาสูง'],
+  ['v03', 18.3, 3.454, 'Cherries ripen unevenly, so each one is picked by hand.', 'ผลกาแฟสุกไม่พร้อมกัน จึงต้องเก็บด้วยมือทีละผล'],
+  ['v04', 34.1, 2.474, 'Inside each one, usually just two seeds.', 'ในแต่ละผลมักมีเมล็ดเพียงสองเมล็ด'],
+  ['v05', 37.7, 2.665, 'Dried in the sun, roasted, ground, and poured.', 'ตากแดด คั่ว บด แล้วรินลงถ้วย'],
+  ['v06', 42.0, 2.24, 'And somewhere, a new blossom opens.', 'และที่ไหนสักแห่ง ดอกใหม่กำลังบาน'],
 ];
 const SHEET = { B: 9.7, C: 16.6, E: 37.2, F: 41.4 };          // page slides start here (0.8 s)
 const MIST = [31.0, 33.4];                                      // mist wash to blank paper
@@ -39,10 +39,12 @@ function washPoly(c, pts, fill, a, passes = 3, jit = 5) {
   }
   c.globalAlpha = 1;
 }
+let TX = [];   // text boxes visible in the current frame (for the reading-time check)
 function hand(txt, x, y, p, o = {}) {
   if (p <= 0) return;
   ctx.save(); ctx.font = `${o.w || 500} ${o.size || 34}px Mali`; ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'middle';
   const w = ctx.measureText(txt).width, x0 = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
+  if ((o.a ?? .9) * ctx.globalAlpha > .15) TX.push({ id: txt, text: txt, x0, y0: y - 25, x1: x0 + w, y1: y + 25 });
   ctx.beginPath(); ctx.rect(x0 - 6, y - 50, (w + 12) * eo(p), 100); ctx.clip();
   ctx.shadowColor = rgba(PAPER, .95); ctx.shadowBlur = 12; ctx.fillStyle = rgba(o.col || INK, o.a ?? .9); ctx.fillText(txt, x, y); ctx.fillText(txt, x, y);
   ctx.restore();
@@ -72,6 +74,7 @@ function label(t, a, b, idx, text) {
   ctx.save(); ctx.globalAlpha = f; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   ctx.font = '400 18px "IBM Plex Mono"'; ctx.letterSpacing = '3px'; ctx.fillStyle = rgba(INK, .62); ctx.fillText(idx, 90, 100 + dy); ctx.letterSpacing = '0px';
   ctx.font = '400 46px "Noto Serif Thai"'; ctx.fillStyle = INK; ctx.fillText(text, 86, 156 + dy);
+  TX.push({ id: 'L' + idx, text: idx + ' ' + text, x0: 86, y0: 110, x1: 86 + ctx.measureText(text).width, y1: 170 });
   ctx.restore();
 }
 
@@ -413,9 +416,8 @@ function drawD(t) {
   ctx.restore();
   ctx.restore();
   const sx = (x, y) => [fx + (x - fx - 40 * cam) * zoom, fy + (y - fy) * zoom];
-  { const [x, y] = sx(1130 + 150, 560 - 150); note(t, 35.4, 37.3, x, y, x + 150, y - 150, 'เปลือก', { size: 40, bend: -10 }); }
-  { const [x, y] = sx(1130 + 60, 560 + 40); note(t, 35.9, 37.4, x, y, x + 200, y + 190, 'เมล็ด 2 เมล็ด', { size: 40, bend: 12 }); }
-  { const [x, y] = sx(1130 - 150, 560 + 70); note(t, 36.3, 37.4, x, y, x - 300, y + 150, 'กะลา', { size: 40, bend: -12 }); }
+  { const [x, y] = sx(1130 + 150, 560 - 150); note(t, 34.9, 37.5, x, y, x + 150, y - 150, 'เปลือก', { size: 40, bend: -10 }); }
+  { const [x, y] = sx(1130 + 60, 560 + 40); note(t, 35.0, 37.5, x, y, x + 200, y + 190, 'สองเมล็ด', { size: 40, bend: 12 }); }
 }
 
 function drawE(t) {
@@ -431,8 +433,8 @@ function drawE(t) {
   ctx.restore();
   // the roast ramp: five quantised bands from green to dark
   g.ramp.forEach((b, i) => { const p = seg(t, 39.4 + i * .32, 40.0 + i * .32); if (p <= 0) return; ctx.save(); ctx.translate(1130 + i * 170, 640); drawList(ctx, b.S, p, b.c); ctx.restore(); });
-  note(t, 39.0, 41.4, 560, 590, 520, 400, 'ตากแดด', { size: 42, bend: 10 });
-  note(t, 40.6, 42.2, 1470, 590, 1400, 420, 'คั่ว', { size: 42, bend: 10 });
+  note(t, 38.0, 41.7, 560, 590, 520, 400, 'ตากแดด', { size: 42, bend: 10 });
+  note(t, 39.0, 41.7, 1470, 590, 1400, 420, 'คั่ว', { size: 42, bend: 10 });
   // fine arrow from green to dark
   drawS(ctx, withSeed(6, () => mk(qcurve(1100, 800, 1840, 800, -10, 12), 3, INK2, { prof: 'even', nb: 0, a: .6 })), seg(t, 40.4, 41.2));
 }
@@ -473,6 +475,7 @@ function drawSubs(t) {
 }
 
 function render(t) {
+  TX = [];
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   paperUnder();
   if (t < MIST[1]) {
@@ -502,7 +505,7 @@ window.EV = [
   { t: SHEET.E, type: 'page' }, { t: 37.9, type: 'stamp' }, { t: 38.3, type: 'brush', dur: 2.4 }, { t: 39.4, type: 'brush', dur: 1.6 }, { t: 39.0, type: 'pencil', dur: 1.0 }, { t: 40.6, type: 'pencil', dur: 0.8 },
   { t: SHEET.F, type: 'page' }, { t: 41.6, type: 'brush', dur: 1.4 }, { t: 42.6, type: 'pour', dur: 1.2 }, { t: 42.9, type: 'steam', dur: 1.8 }, { t: 43.4, type: 'petal' }, { t: 44.4, type: 'lift' },
 ];
-window.TEXTS = t => [];
+window.TEXTS = t => TX;
 
 (async () => {
   PAPER_IMG = new Image(); PAPER_IMG.src = 'paper.jpg'; await PAPER_IMG.decode();
