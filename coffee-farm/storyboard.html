@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css">
+<style>
+body{margin:0;background:#f1e9da;width:1800px;font-family:"Noto Serif Thai",serif;color:#2b2520}
+h1{font:400 34px "Noto Serif Thai";margin:26px 34px 2px} .sub{font:400 20px "Noto Serif Thai";margin:0 34px 14px;opacity:.7}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:0 34px 30px}
+.c img{width:100%;display:block;border:1px solid #cfc3aa} .n{font:500 22px Mali;margin-top:6px} .d{font:400 17px "Noto Serif Thai";opacity:.75;line-height:1.5}
+</style></head><body>
+<h1>One Cup, One Year — storyboard</h1><div class="sub">สไตล์ Watercolor · 45 วินาที · เสียงบรรยายอังกฤษ ซับไทย · 9 ช็อตหลัก</div><div class="g" id="g"></div>
+<script>
+const S=[
+['2.4','1 · คำถามบนกระดาษเปล่า','Wide/close, locked · 0–4 s','คำถามเขียนด้วยลายมือ แล้วกิ่งกาแฟเริ่มถูกวาด'],
+['9','2 · ดอกกาแฟ','Medium, slow push-in · 4–10 s','ดอกบานแค่ราว 3 วัน (note + leader line)'],
+['15.2','3 · เนินเขาขั้นบันได','Wide, lateral dolly 3 parallax layers · 10–17 s','หน้ากระดาษใหม่เลื่อนทับ ภูเขา-หมอก-ไม้ร่มเงา วาดเข้ามาแบบ brush wipe'],
+['22.5','4 · ผลสุกตามฤดู','Medium, locked sheet · 17–27 s','จุดไคลแมกซ์: สีของผลไล่เขียว→เหลือง→แดงตามแถบเดือน สุกไม่พร้อมกัน'],
+['27.6','5 · เก็บด้วยมือ','Medium close, hand + basket · 27–31 s','เก็บเฉพาะผลแดงทีละผลลงตะกร้า (เสียง thump นุ่ม)'],
+['32.2','6 · หมอกลบกลับเป็นกระดาษ','Full sheet, mist wash · 31–34 s','ช่วงเงียบ: ไม่มีเสียงพูด ไม่มีดนตรี'],
+['36.8','7 · ผ่าผลกาแฟ','Close specimen plate, push-in · 34–37 s','เปลือก เนื้อ กะลา เมล็ดสองเมล็ด'],
+['41','8 · ตาก คั่ว','Wide sheet · 37–41 s','ตากแดด + แถบเมล็ด 5 ระดับ เขียว→น้ำตาลเข้ม (palette as data)'],
+['44.6','9 · ถ้วยกาแฟ และดอกใหม่','Medium, slow pull-back · 41–45 s','ไอน้ำกลายเป็นดอกใหม่ แปรงยกขึ้นกลางเส้น (echo ฉากเปิด)']];
+document.getElementById('g').innerHTML=S.map(([t,n,f,d])=>`<div class="c"><img src="stills/sb_${t}.jpg"><div class="n">${n}</div><div class="d">${f}<br>${d}</div></div>`).join('');
+</script></body></html>
