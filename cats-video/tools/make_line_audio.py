@@ -33,6 +33,8 @@ while t < D:
     t += 3 * beat; bar += 1
 mus *= 1.0
 # voice: cleaned up (EQ for intelligibility, gentle compression)
+import os
+VDIR = os.environ.get("VOICE_DIR", "voice_en")   # voice_en | voice_th
 def clarify(x, sr):
     try:
         from scipy.signal import resample_poly
@@ -42,17 +44,19 @@ def clarify(x, sr):
     n = len(x); X = np.fft.rfft(x); fr = np.fft.rfftfreq(n, 1 / SR)
     g = np.ones_like(fr)
     g *= np.clip((fr - 70) / 90, 0, 1)                      # high-pass ~100 Hz
-    g *= 1 + 0.9 * np.exp(-((fr - 3000) / 1400) ** 2)       # presence +5 dB around 3 kHz
-    g *= 1 + 0.5 * np.exp(-((fr - 1200) / 500) ** 2)        # body of consonants
-    g *= 1 / (1 + (fr / 7600) ** 6)                         # tame hiss above the model's band
+    th = VDIR.endswith("th")
+    g *= 1 + (0.9 if th else 0.35) * np.exp(-((fr - 3000) / 1400) ** 2)   # presence
+    if th:
+        g *= 1 + 0.5 * np.exp(-((fr - 1200) / 500) ** 2)
+        g *= 1 / (1 + (fr / 7600) ** 6)
     x = np.fft.irfft(X * g, n)
     x = x / (np.abs(x).max() + 1e-9)
-    x = np.tanh(x * 2.2) / np.tanh(2.2)                     # soft compression: evens out loud/quiet syllables
+    x = np.tanh(x * (2.2 if th else 1.6)) / np.tanh(2.2 if th else 1.6)                     # soft compression: evens out loud/quiet syllables
     return x / (np.abs(x).max() + 1e-9) * 0.9
 voice = np.zeros(N)
 starts = [10, 195 + 10, 501 + 10, 702 + 10, 858 + 10]
 for i, s in enumerate(starts):
-    w = wave.open(f"/home/user/Content/cats-video/tools/voice/v{i+1}.wav")
+    w = wave.open(f"/home/user/Content/cats-video/tools/{VDIR}/v{i+1}.wav")
     x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32768
     add(voice, clarify(x, w.getframerate()), s / 30)
 # duck music under voice
