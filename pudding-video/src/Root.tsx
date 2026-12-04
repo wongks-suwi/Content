@@ -1,7 +1,6 @@
 import { Composition } from "remotion";
 import { PuddingVideo, TOTAL_FRAMES } from "./Composition";
-import { FPS, H, W } from "./theme";
 
 export const RemotionRoot: React.FC = () => (
-  <Composition id="PuddingVideo" component={PuddingVideo} durationInFrames={TOTAL_FRAMES} fps={FPS} width={W} height={H} />
+  <Composition id="PuddingVideo" component={PuddingVideo} durationInFrames={TOTAL_FRAMES} fps={30} width={1080} height={1920} />
 );
