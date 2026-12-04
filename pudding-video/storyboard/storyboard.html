@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600&family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f4ece0;font-family:'Noto Sans Thai',sans-serif;color:#2b2326;width:1900px}
+h1{margin:0;padding:34px 48px 4px;font-size:44px;font-weight:800}
+.sub{padding:0 48px 22px;font-size:24px;color:#7a6a66}
+.grid{display:grid;grid-template-columns:repeat(5,340px);gap:28px 30px;padding:0 48px 40px}
+.card{background:#fff;border-radius:18px;padding:12px 12px 14px;box-shadow:0 6px 18px rgba(80,40,20,.12)}
+.card svg{display:block;width:316px;height:562px;border-radius:10px}
+.n{font-weight:800;font-size:22px;color:#c2563b;margin-top:10px}.n small{font-weight:600;color:#7a6a66;font-size:18px;margin-left:8px}
+.d{font-size:19px;line-height:1.5;margin-top:4px}
+</style></head><body>
+<h1>Storyboard — พุดดิ้งเต้าหู้นมสดงาดำ ราดน้ำผึ้ง</h1>
+<div class="sub">แนวตั้ง 9:16 · 48 วินาที · สไตล์ภาพวาดมือสีน้ำ/หมึก (ภาพเคลื่อนไหวคือเส้นถูกวาด สีถูกระบายทีละขั้น ไม่ใช่ตัวหนังสือเคลื่อนไหว) · ตัวอักษรในภาพมีแค่ป้ายลายมือเล็ก ๆ</div>
+<div class="grid" id="g"></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+<filter id="wash" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" result="d"/><feGaussianBlur in="d" stdDeviation="0.8"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .25  0 0 0 .10 0"/></filter>
+</defs></svg>
+<script>
+const INK='#4a3430', R=(s)=>{let x=s;return()=>(x=(x*16807)%2147483647)/2147483647};
+const ln=(extra='')=>`fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ${extra}`;
+const fillO=(c,o=1)=>`fill="${c}" fill-opacity="${o}"`;
+const seeds=(n,x0,y0,w,h,seed,c='#2a2025')=>{const r=R(seed);let o='';for(let i=0;i<n;i++){const x=x0+r()*w,y=y0+r()*h;o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="3" fill="${c}" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o};
+const note=(t,x,y,s=26,r=0)=>`<text x="${x}" y="${y}" font-family="Mali" font-weight="600" font-size="${s}" fill="${INK}" text-anchor="middle" transform="rotate(${r} ${x} ${y})">${t}</text>`;
+const bg=(tint='#fff7ee')=>`<rect width="540" height="960" fill="${tint}"/><ellipse cx="90" cy="120" rx="260" ry="200" fill="#fbddcb" fill-opacity=".55" filter="url(#wash)"/><ellipse cx="470" cy="860" rx="230" ry="190" fill="#f3e3c9" fill-opacity=".9" filter="url(#wash)"/>`;
+const table=(y=700)=>`<rect x="-20" y="${y}" width="600" height="300" fill="#e8cfae" filter="url(#wash)"/><path d="M-10 ${y} Q270 ${y-12} 550 ${y}" ${ln('stroke-width="3"')}/>`;
+const shadow=(cx,cy,rx)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx*0.12}" fill="#000" fill-opacity=".13" filter="url(#wash)"/>`;
+const glass=(x,y,s=1,fillh=0.8,col='#4a3f44')=>{ // cup body, top-left (x,y); width 280*s height 280*s
+ const p=`M0 0 H280 L258 260 Q256 278 240 278 H40 Q24 278 22 260 Z`;
+ return `<g transform="translate(${x} ${y}) scale(${s})"><clipPath id="c${x}${y}"><path d="${p}"/></clipPath>
+ <g clip-path="url(#c${x}${y})"><rect x="0" y="${278-278*fillh}" width="280" height="${278*fillh+4}" ${fillO(col)} filter="url(#wash)"/><rect x="0" y="${278-278*fillh}" width="280" height="10" fill="#7a6a72" fill-opacity=".5"/></g>
+ <path d="${p}" ${ln('stroke="#fff" stroke-width="7" stroke-opacity=".9"')}/><path d="${p}" ${ln('stroke-width="3.5"')} filter="url(#rough)"/><path d="M30 28 L44 232" ${ln('stroke="#fff" stroke-width="8" stroke-opacity=".6"')}/></g>`};
+const banana=(x,y,r=0,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" filter="url(#rough)"><path d="M-70 10 Q-20 70 70 -10 Q 20 40 -70 10Z" ${fillO('#f4d35e')} stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-70 10 l-8 -8" ${ln()}/><path d="M70 -10 l8 -6" ${ln('stroke-width="6"')}/></g>`;
+const slice=(x,y,rx=40,ry=15)=>`<g filter="url(#rough)"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${fillO('#f6e3a1')} stroke="${INK}" stroke-width="3.5"/><ellipse cx="${x}" cy="${y}" rx="${rx*.35}" ry="${ry*.35}" fill="#e6cb84"/></g>`;
+const spoonG=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})" filter="url(#rough)"><path d="M0 0 L0 -150" ${ln('stroke-width="9"')} stroke="${INK}"/><ellipse cx="0" cy="8" rx="22" ry="30" ${fillO('#d8d2cc')} stroke="${INK}" stroke-width="4"/></g>`;
+const steam=(x,y,n=3)=>Array.from({length:n},(_,i)=>`<path d="M${x+i*34} ${y} q-14 -26 0 -50 q14 -24 0 -50" ${ln('stroke-opacity=".55" stroke-width="5"')} filter="url(#rough)"/>`).join('');
+const clock=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})" filter="url(#rough)"><circle r="44" ${fillO('#fff')} stroke="${INK}" stroke-width="4"/><path d="M0 -26 V0 L18 12" ${ln()}/><path d="M-12 -52 h24" ${ln()}/></g>`;
+
+const S=[];
+// 1 Hero
+S.push({t:'0–4 s',n:'เปิดเรื่อง',d:'ใกล้ ๆ แก้วพุดดิ้งดำเงา น้ำผึ้งไหลเป็นสายลงมา กล้องค่อยถอยออก เส้นหมึกถูกวาดแล้วสีน้ำเติมทีละชั้น',svg:`${bg()}${table(622)}${shadow(270,626,170)}
+${glass(130,330,1,.8)}
+<g filter="url(#rough)"><path d="M140 338 Q270 318 400 338 L400 352 Q270 334 140 352Z" fill="#e39a2d"/>${[160,235,300,365].map((x,i)=>`<rect x="${x}" y="340" width="16" height="${[50,95,40,70][i]}" rx="8" fill="#e39a2d"/><ellipse cx="${x+8}" cy="${340+[50,95,40,70][i]}" rx="10" ry="12" fill="#f6c463"/>`).join('')}</g>
+${[0,1,2,3].map(i=>slice(180+i*62,318-(i%2)*8)).join('')}
+<path d="M270 110 Q276 200 270 300" ${ln('stroke="#e39a2d" stroke-width="14" stroke-opacity=".95"')}/>${seeds(10,170,350,200,40,3)}
+<path d="M70 250 l24 -10 M60 280 l30 0 M452 220 l-26 8 M470 250 l-30 4" ${ln('stroke-width="3"')}/>${note('นุ่มละมุน หอมงาคั่ว',270,880,30)}`});
+// 2 Ingredients
+S.push({t:'4–11 s',n:'วัตถุดิบ',d:'วางวัตถุดิบ 7 อย่างลงบนโต๊ะทีละชิ้น (เต้าหู้ นม งาดำ เจลาติน น้ำผึ้ง กล้วย) มีป้ายลายมือบอกปริมาณ',svg:`${bg()}${table(300)}
+<g filter="url(#rough)"><rect x="60" y="120" width="170" height="110" rx="16" fill="#fbf4e4" stroke="${INK}" stroke-width="4"/><path d="M70 140 h150" stroke="#e9dcc0" stroke-width="6"/></g>${note('เต้าหู้อ่อน 60 g',145,262,24)}
+<g filter="url(#rough)"><path d="M320 140 L350 100 H420 L450 140 V245 H320Z" fill="#fff" stroke="${INK}" stroke-width="4"/><rect x="320" y="165" width="130" height="38" fill="#9ec5e8"/></g>${note('นมสด 75 ml',385,278,24)}
+<g filter="url(#rough)"><ellipse cx="140" cy="395" rx="72" ry="30" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M68 395 Q140 440 212 395 L200 430 Q140 462 80 430Z" fill="#fff" stroke="${INK}" stroke-width="4"/></g>${seeds(40,92,372,100,24,5)}${note('งาดำบด 9 g',140,482,24)}
+<g filter="url(#rough)"><rect x="330" y="350" width="110" height="120" rx="12" fill="#fff" stroke="${INK}" stroke-width="4"/><rect x="330" y="375" width="110" height="46" fill="#f3d9a8"/></g>${note('เจลาติน 3 g',385,502,24)}
+<g filter="url(#rough)"><path d="M85 560 h110 v100 q0 28 -28 28 h-54 q-28 0 -28 -28Z" fill="#e39a2d" fill-opacity=".9" stroke="${INK}" stroke-width="4"/><rect x="80" y="540" width="120" height="26" rx="8" fill="#c97d15" stroke="${INK}" stroke-width="4"/></g>${note('น้ำผึ้ง 1 ช้อนโต๊ะ',140,730,24)}
+${banana(385,620,-10,1.1)}${note('กล้วยหอม 40 g',385,700,24)}
+<g filter="url(#rough)"><path d="M190 800 h160" ${ln()}/><ellipse cx="270" cy="810" rx="14" ry="5" fill="#2a2025"/></g>${note('งาดำโรยหน้า 3 g',270,856,24)}`});
+// 3 Bloom gelatin
+S.push({t:'11–16 s',n:'ขั้น 1 โรยเจลาติน',d:'ช้อนโรยผงเจลาตินลงบนนมในชามเล็ก ผงค่อย ๆ พองตัว นาฬิกาเล็กโผล่บอก 5 นาที',svg:`${bg()}${table(560)}${shadow(270,700,190)}
+<g filter="url(#rough)"><path d="M90 560 H450 Q440 700 360 720 H180 Q100 700 90 560Z" fill="#fff" stroke="${INK}" stroke-width="4"/><ellipse cx="270" cy="560" rx="180" ry="38" fill="#fff8ee" stroke="${INK}" stroke-width="4"/><ellipse cx="270" cy="562" rx="156" ry="30" fill="#fdf6e8"/></g>
+${Array.from({length:30},(_,i)=>`<circle cx="${(215+((i*37)%110))}" cy="${555+((i*23)%28)}" r="3" fill="#f0e0b8"/>`).join('')}
+${spoonG(330,330,28)}<g>${Array.from({length:14},(_,i)=>`<circle cx="${352+((i*11)%26)-10}" cy="${400+i*11}" r="3.2" fill="#e3c88e"/>`).join('')}</g>
+${clock(120,170,1.4)}${note('5 นาที',120,270,28)}${note('ทิ้งไว้ให้พองตัว',270,830,30)}`});
+// 4 Blend
+S.push({t:'16–21 s',n:'ขั้น 2 ปั่นให้เนียน',d:'เต้าหู้ นม งาดำ ลงเหยือกปั่น วนเป็นเกลียวเทาเนียน ไม่มีเครื่องปั่นก็ใช้ส้อมบี้แล้วกรอง',svg:`${bg()}${table(740)}${shadow(270,745,150)}
+<g filter="url(#rough)"><path d="M150 250 H390 L360 600 H180Z" fill="#fff" fill-opacity=".55" stroke="${INK}" stroke-width="4"/><path d="M168 400 H372 L360 600 H180Z" fill="#8d8186"/><path d="M180 430 q90 40 180 0 M184 480 q86 -40 172 0 M190 540 q80 36 160 0" ${ln('stroke="#d8cfd2" stroke-width="6"')}/><rect x="170" y="600" width="200" height="120" rx="20" fill="#e8dcd0" stroke="${INK}" stroke-width="4"/><circle cx="270" cy="660" r="22" fill="#c2563b" stroke="${INK}" stroke-width="4"/><rect x="190" y="215" width="160" height="40" rx="10" fill="#d8d2cc" stroke="${INK}" stroke-width="4"/></g>${seeds(14,190,430,160,100,6,'#1c1518')}
+<g filter="url(#rough)"><path d="M440 360 q30 20 20 60 M100 380 q-30 20 -20 60" ${ln()}/></g>
+${note('เต้าหู้ + นม + งาดำ',270,150,30)}${note('จนเนียน',270,830,32)}`});
+// 5 Warm
+S.push({t:'21–26 s',n:'ขั้น 3 อุ่นให้ละลาย',d:'ชามนมเจลาตินในไมโครเวฟ ไอน้ำลอยขึ้น นาฬิกา 10–15 วิ แล้วคนจนใส (อย่าให้เดือด)',svg:`${bg()}${table(760)}
+<g filter="url(#rough)"><rect x="50" y="260" width="440" height="330" rx="26" fill="#e8e2da" stroke="${INK}" stroke-width="4"/><rect x="80" y="290" width="270" height="270" rx="16" fill="#fff6d6" stroke="${INK}" stroke-width="4"/><rect x="372" y="290" width="92" height="270" rx="12" fill="#cfc6bb" stroke="${INK}" stroke-width="3"/><circle cx="418" cy="350" r="26" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="388" y="420" width="62" height="34" rx="6" fill="#2b2326"/><circle cx="418" cy="500" r="12" fill="#c2563b"/></g>
+<g filter="url(#rough)"><path d="M120 470 h190 q-6 60 -50 70 h-90 q-44 -10 -50 -70Z" fill="#fff" stroke="${INK}" stroke-width="4"/><ellipse cx="215" cy="470" rx="95" ry="16" fill="#fdf1d8" stroke="${INK}" stroke-width="3"/></g>${steam(170,445,3)}
+${note('0:15',418,444,22)}${clock(130,150,1.3)}${note('10–15 วิ',130,236,26)}${note('คนจนใส · อย่าให้เดือด',270,870,28)}`});
+// 6 Pour
+S.push({t:'26–30 s',n:'ขั้น 4 เทลงถ้วย',d:'เทเจลาตินผสมเต้าหู้ ลงถ้วยแก้ว สายของเหลวเทาเนียน ริ้วคลื่นที่ผิว',svg:`${bg()}${table(720)}${shadow(270,725,160)}
+<g filter="url(#rough)" transform="translate(300 80) rotate(35 80 140)"><path d="M0 40 H170 L150 240 Q148 262 130 262 H40 Q22 262 20 240Z" fill="#fff" fill-opacity=".6" stroke="${INK}" stroke-width="4"/><path d="M12 40 q75 -30 150 0" fill="none" stroke="${INK}" stroke-width="4"/><path d="M165 60 q26 -4 30 20" ${ln()}/></g>
+<path d="M330 296 Q300 380 276 480" ${ln('stroke="#8d8186" stroke-width="16" stroke-opacity=".9"')}/>
+${glass(125,420,1,.45)}<ellipse cx="270" cy="580" rx="80" ry="9" fill="none" stroke="#c7bfc4" stroke-width="5"/><ellipse cx="270" cy="580" rx="50" ry="5" fill="none" stroke="#c7bfc4" stroke-width="4"/>
+${note('ส่วนผสมเรียบเนียน',270,860,30)}`});
+// 7 Fridge
+S.push({t:'30–34 s',n:'ขั้น 4 แช่เย็น',d:'ตู้เย็นเปิดประตู ถ้วยพุดดิ้งวางบนชั้น ไอเย็นเกล็ดหิมะ นาฬิกา ≥4 ชม. หรือค้างคืน (พระจันทร์)',svg:`${bg('#eef5fb')}
+<g filter="url(#rough)"><rect x="110" y="120" width="320" height="640" rx="24" fill="#f6f9fc" stroke="${INK}" stroke-width="4"/><rect x="130" y="145" width="280" height="590" rx="14" fill="#dbeaf5" stroke="${INK}" stroke-width="3"/><path d="M130 330 H410 M130 520 H410" ${ln('stroke-width="5"')}/><path d="M410 120 L500 150 V740 L410 760Z" fill="#e6eef5" stroke="${INK}" stroke-width="4"/><rect x="470" y="400" width="10" height="90" rx="5" fill="#b9c7d3"/></g>
+${glass(200,380,.42,.8)}${glass(290,380,.42,.8)}${glass(200,570,.42,.8)}<g filter="url(#rough)"><rect x="170" y="228" width="60" height="100" rx="8" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="350" cy="260" r="26" fill="#f4d35e" stroke="${INK}" stroke-width="3"/></g>
+<g stroke="#7fb0d8" stroke-width="5" stroke-linecap="round"><path d="M90 200 v34 M73 217 h34 M80 205 l20 24 M100 205 l-20 24"/><path d="M60 450 v28 M46 464 h28"/><path d="M450 70 v28 M436 84 h28"/></g>
+${clock(100,820,1)}<g transform="translate(200 790)"><path d="M0 20 a34 34 0 1 0 28 -40 a26 26 0 0 1 -28 40Z" fill="#f6d97a" stroke="${INK}" stroke-width="3.5"/></g>${note('≥ 4 ชม. หรือค้างคืน',360,830,26)}`});
+// 8 Banana
+S.push({t:'34–38 s',n:'ขั้น 5 เรียงกล้วย',d:'ถ้วยที่เซ็ตแล้ว เรียงกล้วยหอมแว่นเป็นวงบนหน้าพุดดิ้งทีละชิ้น',svg:`${bg()}${table(668)}${shadow(270,672,170)}
+${glass(130,390,1,.85)}${[[185,378],[270,372],[355,378],[225,392],[315,392]].map(([x,y])=>slice(x,y,44,17)).join('')}
+<g filter="url(#rough)" transform="translate(400 190) rotate(18)"><path d="M0 0 v90" ${ln('stroke-width="8"')}/><ellipse cx="0" cy="120" rx="36" ry="14" ${fillO('#f6e3a1')} stroke="${INK}" stroke-width="3.5"/></g>
+<path d="M392 330 q-30 20 -60 30" ${ln('stroke-width="3" stroke-dasharray="6 8"')}/>${note('กล้วยหอม 40 g',270,150,30)}${note('วางทีละชิ้น',270,860,30)}`});
+// 9 Honey
+S.push({t:'38–42 s',n:'ขั้น 5 ราดน้ำผึ้ง โรยงา',d:'ไม้ตักน้ำผึ้งยกสูง น้ำผึ้งเป็นสายหนาลงบนกล้วย ไหลเยิ้มข้างแก้ว แล้วโรยงาดำคั่ว',svg:`${bg()}${table(632)}${shadow(270,636,170)}
+${glass(130,340,1,.8)}${[0,1,2,3].map(i=>slice(180+i*62,328-(i%2)*8)).join('')}
+<g filter="url(#rough)"><path d="M150 340 Q270 322 390 340 L390 354 Q270 338 150 354Z" fill="#e39a2d"/>${[170,240,310,360].map((x,i)=>`<rect x="${x}" y="344" width="18" height="${[70,120,56,90][i]}" rx="9" fill="#e39a2d"/><ellipse cx="${x+9}" cy="${344+[70,120,56,90][i]}" rx="11" ry="13" fill="#f6c463"/>`).join('')}</g>
+<path d="M270 150 Q276 240 268 330" ${ln('stroke="#e39a2d" stroke-width="18"')}/><g filter="url(#rough)" transform="translate(250 90) rotate(-12)"><path d="M0 0 v70" ${ln('stroke-width="9"')}/><circle cx="0" cy="92" r="26" fill="#e8a838" stroke="${INK}" stroke-width="4"/><path d="M-20 80 h40 M-22 96 h44 M-18 110 h36" ${ln('stroke-width="3"')}/></g>
+${seeds(22,170,330,200,34,8)}${note('น้ำผึ้ง 1 ช้อนโต๊ะ · งา 1 ช้อนชา',270,860,26)}`});
+// 10 Final
+S.push({t:'42–48 s',n:'จบ',d:'ถ้วยเสร็จวางบนจานพร้อมช้อน แสงอ่อน เส้นสุดท้ายถูกวาดช้า ๆ ป้ายลายมือ: 260 kcal · โปรตีน 10.5 g',svg:`${bg()}${table(640)}${shadow(270,690,210)}
+<g filter="url(#rough)"><ellipse cx="270" cy="648" rx="210" ry="34" fill="#fff" stroke="${INK}" stroke-width="4"/><ellipse cx="270" cy="642" rx="150" ry="20" fill="#f3ece2"/></g>
+${glass(130,360,1,.8)}${[0,1,2,3].map(i=>slice(180+i*62,348-(i%2)*8)).join('')}
+<g filter="url(#rough)"><path d="M150 360 Q270 342 390 360 L390 374 Q270 358 150 374Z" fill="#e39a2d"/>${[180,260,340].map((x,i)=>`<rect x="${x}" y="364" width="16" height="${[50,84,60][i]}" rx="8" fill="#e39a2d"/><ellipse cx="${x+8}" cy="${364+[50,84,60][i]}" rx="10" ry="12" fill="#f6c463"/>`).join('')}</g>${seeds(14,170,350,200,34,10)}
+<g filter="url(#rough)" transform="translate(440 600) rotate(-70)"><path d="M0 0 v160" ${ln('stroke-width="9"')}/><ellipse cx="0" cy="-8" rx="20" ry="28" fill="#d8d2cc" stroke="${INK}" stroke-width="4"/></g>
+<path d="M60 250 l22 -10 M450 220 l-24 8 M46 290 l28 0" ${ln('stroke-width="3"')}/>${note('260 kcal · โปรตีน 10.5 g',270,830,30,-2)}${note('ค่าประมาณ ไม่ใช่คำแนะนำทางการแพทย์',270,890,18)}`});
+
+document.getElementById('g').innerHTML=S.map((s,i)=>`<div class="card"><svg viewBox="0 0 540 960">${s.svg}<rect width="540" height="960" filter="url(#grain)" fill="#000" opacity="1"/></svg><div class="n">${i+1}. ${s.n}<small>${s.t}</small></div><div class="d">${s.d}</div></div>`).join('');
+</script></body></html>
