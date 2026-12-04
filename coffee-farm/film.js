@@ -1,5 +1,8 @@
 // One Cup, One Year — a coffee farm in watercolour. Every frame is a pure function of t.
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const QS = new URLSearchParams(location.search), VERT = QS.get('v') === '1';   // v=1 → 9:16 build (1080x1920): same film, panned window + native subtitles
+const dcv = document.getElementById('c');
+const cv = VERT ? Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }) : dcv, ctx = cv.getContext('2d');
+let WX = 0;   // left edge of the visible window in the 1920-wide picture (vertical build)
 window.DUR = 45;
 let PAPER_IMG;
 
@@ -72,8 +75,8 @@ function label(t, a, b, idx, text) {
   const f = fade2(t, a, b, .6, .5); if (f <= 0) return;
   const dy = (1 - eo(seg(t, a, a + .8))) * 12;
   ctx.save(); ctx.globalAlpha = f; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-  ctx.font = '400 18px "IBM Plex Mono"'; ctx.letterSpacing = '3px'; ctx.fillStyle = rgba(INK, .62); ctx.fillText(idx, 90, 100 + dy); ctx.letterSpacing = '0px';
-  ctx.font = '400 46px "Noto Serif Thai"'; ctx.fillStyle = INK; ctx.fillText(text, 86, 156 + dy);
+  ctx.font = '400 18px "IBM Plex Mono"'; ctx.letterSpacing = '3px'; ctx.fillStyle = rgba(INK, .62); ctx.fillText(idx, 90 + (VERT ? WX - 30 : 0), 100 + dy); ctx.letterSpacing = '0px';
+  ctx.font = '400 46px "Noto Serif Thai"'; ctx.fillStyle = INK; ctx.fillText(text, 86 + (VERT ? WX - 30 : 0), 156 + dy);
   TX.push({ id: 'L' + idx, text: idx + ' ' + text, x0: 86, y0: 110, x1: 86 + ctx.measureText(text).width, y1: 170 });
   ctx.restore();
 }
@@ -486,9 +489,39 @@ function render(t) {
   } else if (t < SHEET.E + .8) { drawD(t); }
   if (t >= SHEET.E && t < SHEET.F + .8) drawSheet(t, SHEET.E, drawE);
   if (t >= SHEET.F) drawSheet(t, SHEET.F, drawF);
-  drawSubs(t);
+  if (!VERT) drawSubs(t);
 }
-window.render = render;
+const render0 = render;   // keep the picture function: assigning window.render overwrites the global name
+window.render = VERT ? vrender : render;
+// ---------- 9:16 build ----------
+const PANKF = [[0,0],[5.5,0],[8,840],[9.7,840],[10.5,400],[16.6,400],[17.4,700],[23.5,700],[25,300],[31,300],[33.5,500],[37.2,500],[38,150],[39.2,150],[40.4,840],[41.4,840],[42.2,420],[45,420]];
+function panX(t) {
+  for (let i = 0; i < PANKF.length - 1; i++) { const [a, xa] = PANKF[i], [b, xb] = PANKF[i + 1]; if (t <= b) return xa + (xb - xa) * ss(seg(t, a, b)); }
+  return PANKF[PANKF.length - 1][1];
+}
+let VWIN, VFADE;
+function wrapTh(dctx, txt, maxW) {
+  const seg2 = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(txt)].map(x => x.segment), lines = []; let cur = '';
+  for (const w of seg2) { if (cur && dctx.measureText(cur + w).width > maxW) { lines.push(cur.trim()); cur = w; } else cur += w; }
+  if (cur.trim()) lines.push(cur.trim()); return lines;
+}
+function vrender(t) {
+  WX = Math.round(panX(t)); render0(t);
+  if (!VWIN) { VWIN = document.createElement('canvas'); VWIN.width = 1080; VWIN.height = 1080; }
+  const d = dcv.getContext('2d'), w = VWIN.getContext('2d');
+  d.setTransform(1, 0, 0, 1, 0, 0); d.globalAlpha = 1; d.globalCompositeOperation = 'source-over';
+  d.drawImage(PAPER_IMG, 340, 0, 607, 1080, 0, 0, 1080, 1920);
+  w.globalCompositeOperation = 'source-over'; w.clearRect(0, 0, 1080, 1080); w.drawImage(cv, WX, 0, 1080, 1080, 0, 0, 1080, 1080);
+  w.globalCompositeOperation = 'destination-out';
+  for (const [y0, y1, a0, a1] of [[0, 150, 1, 0], [930, 1080, 0, 1]]) { const g = w.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(0,0,0,${a0})`); g.addColorStop(1, `rgba(0,0,0,${a1})`); w.fillStyle = g; w.fillRect(0, y0, 1080, y1 - y0); }
+  d.drawImage(VWIN, 0, 420);
+  for (const [id, s0, du, en, th] of VO) {
+    const a = s0 - .15, b = s0 + du + .45, f = ss(seg(t, a, a + .25)) * (1 - ss(seg(t, b - .35, b))); if (f <= 0) continue;
+    d.save(); d.globalAlpha = f; d.font = '400 50px "Noto Serif Thai"'; d.textAlign = 'center'; d.textBaseline = 'alphabetic';
+    const L = wrapTh(d, th, 940); L.forEach((ln, i) => { const y = 1660 + (i - (L.length - 1) / 2) * 78; d.fillStyle = rgba(INK, .85); d.fillText(ln, 540, y); }); d.restore();
+  }
+}
+
 
 // sound and cue events for the mixer
 window.EV = [
