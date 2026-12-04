@@ -32,21 +32,34 @@ while t < D:
         add(mus, n, t + k * beat)
     t += 3 * beat; bar += 1
 mus *= 1.0
-# voice
+# voice: cleaned up (EQ for intelligibility, gentle compression)
+def clarify(x, sr):
+    try:
+        from scipy.signal import resample_poly
+        x = resample_poly(x, SR, sr)
+    except Exception:
+        x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x)
+    n = len(x); X = np.fft.rfft(x); fr = np.fft.rfftfreq(n, 1 / SR)
+    g = np.ones_like(fr)
+    g *= np.clip((fr - 70) / 90, 0, 1)                      # high-pass ~100 Hz
+    g *= 1 + 0.9 * np.exp(-((fr - 3000) / 1400) ** 2)       # presence +5 dB around 3 kHz
+    g *= 1 + 0.5 * np.exp(-((fr - 1200) / 500) ** 2)        # body of consonants
+    g *= 1 / (1 + (fr / 7600) ** 6)                         # tame hiss above the model's band
+    x = np.fft.irfft(X * g, n)
+    x = x / (np.abs(x).max() + 1e-9)
+    x = np.tanh(x * 2.2) / np.tanh(2.2)                     # soft compression: evens out loud/quiet syllables
+    return x / (np.abs(x).max() + 1e-9) * 0.9
 voice = np.zeros(N)
-starts = [195 * 0 + 15, 195 + 15, 501 + 15, 702 + 15, 858 + 15]
+starts = [10, 195 + 10, 501 + 10, 702 + 10, 858 + 10]
 for i, s in enumerate(starts):
     w = wave.open(f"/home/user/Content/cats-video/tools/voice/v{i+1}.wav")
     x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32768
-    sr = w.getframerate()
-    x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x)
-    x = x / (np.abs(x).max() + 1e-9) * 0.8
-    add(voice, x, s / 30)
+    add(voice, clarify(x, w.getframerate()), s / 30)
 # duck music under voice
 env = np.abs(voice); k = int(SR * 0.25)
 env = np.convolve(env, np.ones(k) / k, mode="same")
-duck = 1 - 0.65 * np.clip(env * 12, 0, 1)
-mus *= duck * 0.9
+duck = 1 - 0.8 * np.clip(env * 12, 0, 1)
+mus *= duck * 0.7
 # sfx
 sfx = np.zeros(N)
 def swoosh(at, d=0.5, up=True):
@@ -92,7 +105,7 @@ ping(sec(702 + 134), 62, .2)
 swoosh(sec(858 + 118), .5)
 for k, m in enumerate([84, 88, 91, 96]): ping(sec(858 + 160 + 4 * k), m, .2)
 ping(sec(858 + 158), 96); ping(sec(858 + 164), 100); ping(sec(858 + 170), 103)
-mix = mus + voice * 1.0 + sfx
+mix = mus + voice * 1.25 + sfx * 0.8
 mix = np.tanh(mix * 1.1)
 fade = np.minimum(1, (N - np.arange(N)) / (SR * 0.8))
 mix *= fade
