@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Storyboard – แมว 3 ตัวล่าสมบัติในป่า (Mid-century Cartoon, 45s, 16:9)</title>
+<style>
+:root{--cream:#F3E5C3;--mustard:#E0A526;--teal:#2F7F7A;--burnt:#D2572B;--brown:#4A3025;--olive:#7A8B3A}
+*{box-sizing:border-box}
+body{margin:0;background:#EADBB5;color:var(--brown);font-family:"Noto Sans Thai","Sarabun",system-ui,sans-serif}
+header{padding:28px 32px 8px}
+h1{margin:0 0 4px;font-size:26px}
+.sub{opacity:.8;font-size:14px}
+.cast{display:flex;gap:12px;padding:8px 32px 8px;flex-wrap:wrap}
+.cast div{background:#fff8;border:2px solid var(--brown);border-radius:10px;padding:8px 12px;font-size:13px;max-width:330px}
+.pal{display:flex;gap:6px;padding:4px 32px 12px}
+.pal i{width:34px;height:20px;border:2px solid var(--brown);display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;padding:12px 32px 40px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.shot{background:#FBF3DD;border:3px solid var(--brown);border-radius:6px;overflow:hidden}
+.shot svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--brown)}
+.meta{padding:10px 14px 12px;font-size:13.5px;line-height:1.5}
+.meta b.t{display:inline-block;background:var(--brown);color:var(--cream);padding:1px 8px;border-radius:3px;margin-right:6px}
+.meta .row{margin-top:3px}
+.meta .k{font-weight:700;color:var(--burnt)}
+footer{padding:0 32px 40px;font-size:13px;line-height:1.6}
+</style></head><body>
+<header>
+<h1>สตอรี่บอร์ด: แมว 3 ตัวล่าสมบัติในป่า</h1>
+<div class="sub">Mid-century Cartoon · 45 วินาที · 16:9 (1920×1080, 30fps = 1,350 เฟรม) · ไม่มีบทพูด · สำหรับเด็ก 2 ขวบขึ้นไป</div>
+</header>
+<div class="cast">
+<div><b>ส้ม</b> – แมวส้มตัวอ้วน ขี้เกียจ รักอาหาร (อารมณ์การ์ฟิลด์) ท่าทางเฉื่อย ตาปรือ เดินช้าสุด</div>
+<div><b>เทา</b> – แมวสีเทาน้ำเงิน ตัวสูงผอม ขี้กลัว ถือแผนที่ ตัวสั่นง่าย</div>
+<div><b>ฟู</b> – ลูกแมวสีครีมตัวเล็ก ซนมีพลัง วิ่งนำหน้า เป็นคนขุดเจอ</div>
+</div>
+<div class="pal"><i style="background:#F3E5C3"></i><i style="background:#E0A526"></i><i style="background:#D2572B"></i><i style="background:#2F7F7A"></i><i style="background:#7A8B3A"></i><i style="background:#4A3025"></i></div>
+<div class="grid" id="grid"></div>
+<footer>
+<b>กติกาภาพ (Mid-century):</b> ทรงเรขาคณิตแบน (วงกลม สามเหลี่ยม สี่เหลี่ยมผืนผ้า) · ต้นไม้เป็นลูกอมกับสามเหลี่ยมซ้อน · เส้นขอบเหลื่อมออกจากพื้นสี 2–3px · พื้นหลังมีเกรนกระดาษ · จานสี 6 สีด้านบน · การเคลื่อนไหวแบบ limited animation (ท่าค้าง + เด้งเป็นจังหวะ) · ไม่มีฉากน่ากลัว ผึ้งเป็นแค่ตัวตลกวิ่งไล่ ไม่ต่อย<br>
+<b>เสียง (ถ้าต้องการ):</b> ดนตรีแจ๊สเบา ๆ สไตล์ยุค 50 (ยูคูเลเล่ + แซกโซโฟนนุ่ม ๆ) กับเอฟเฟกต์ตลก ๆ เช่น บอยอิ้ง ตุ๊บ ปิ๊ง ยังไม่ได้ใส่ในแผนนี้ ถ้าอยากได้บอกผมได้
+</footer>
+<script>
+const C={cream:'#F3E5C3',mus:'#E0A526',bur:'#D2572B',teal:'#2F7F7A',oli:'#7A8B3A',br:'#4A3025',sky:'#F6D9A0',dtl:'#1F5C58',dol:'#566329'};
+const SK={orange:{b:'#E58A2B',d:'#B5601A',l:'#F6D9A0'},grey:{b:'#6F8FA3',d:'#47657A',l:'#DCE6EA'},cream:{b:'#F1E2BF',d:'#B88A5B',l:'#FFF6E0'}};
+const DIM={orange:{bw:27,bh:21,hr:16},grey:{bw:12,bh:27,hr:12},cream:{bw:12,bh:11,hr:11}};
+// cat: feet at (x,y), scale s, face: 'open','sleep','wow','happy','worry'; flip: face left
+function cat(x,y,s,type,face='open',flip=false,rot=0){
+ const k=SK[type],d=DIM[type];const cy=-d.bh,hy=-2*d.bh-d.hr*.55;
+ const shapes=(m)=>{const f=(c)=>m=='f'?`fill="${c}"`:`fill="none" stroke="${C.br}" stroke-width="1.6"`;
+  return `<path d="M${d.bw-3} ${cy+4} q${d.bw*.9} ${-6} ${d.bw*.6} ${-d.bh*1.3}" ${m=='f'?`fill="none" stroke="${k.d}" stroke-width="5" stroke-linecap="round"`:`fill="none" stroke="${C.br}" stroke-width="1.4" stroke-linecap="round" opacity=".0"`}/>
+  <rect x="${-d.bw*.55}" y="-7" width="7" height="7" ${f(k.d)}/><rect x="${d.bw*.55-7}" y="-7" width="7" height="7" ${f(k.d)}/>
+  <ellipse cx="0" cy="${cy}" rx="${d.bw}" ry="${d.bh}" ${f(k.b)}/>
+  ${m=='f'?`<ellipse cx="0" cy="${cy+d.bh*.25}" rx="${d.bw*.55}" ry="${d.bh*.6}" fill="${k.l}"/>`:''}
+  <polygon points="${-d.hr},${hy-d.hr*.2} ${-d.hr*.95},${hy-d.hr*1.55} ${-d.hr*.25},${hy-d.hr*.85}" ${f(k.d)}/>
+  <polygon points="${d.hr},${hy-d.hr*.2} ${d.hr*.95},${hy-d.hr*1.55} ${d.hr*.25},${hy-d.hr*.85}" ${f(k.d)}/>
+  <circle cx="0" cy="${hy}" r="${d.hr}" ${f(k.b)}/>`};
+ const eye=(ex)=>{const ey=hy-1,r=d.hr*.22;
+  if(face=='sleep')return `<path d="M${ex-r*1.4} ${ey} q${r*1.4} ${r*1.2} ${r*2.8} 0" fill="none" stroke="${C.br}" stroke-width="1.6" stroke-linecap="round"/>`;
+  if(face=='happy')return `<path d="M${ex-r*1.4} ${ey+r*.6} q${r*1.4} ${-r*2} ${r*2.8} 0" fill="none" stroke="${C.br}" stroke-width="1.8" stroke-linecap="round"/>`;
+  if(face=='wow')return `<circle cx="${ex}" cy="${ey}" r="${r*1.6}" fill="#fff" stroke="${C.br}" stroke-width="1.2"/><circle cx="${ex}" cy="${ey}" r="${r*.7}" fill="${C.br}"/>`;
+  if(face=='worry')return `<circle cx="${ex}" cy="${ey}" r="${r*1.2}" fill="#fff" stroke="${C.br}" stroke-width="1"/><circle cx="${ex}" cy="${ey+1}" r="${r*.55}" fill="${C.br}"/>`;
+  return `<circle cx="${ex}" cy="${ey}" r="${r}" fill="${C.br}"/>`};
+ const mouth=face=='wow'?`<ellipse cx="0" cy="${hy+d.hr*.5}" rx="${d.hr*.22}" ry="${d.hr*.3}" fill="${C.br}"/>`:face=='happy'?`<path d="M${-d.hr*.3} ${hy+d.hr*.35} q${d.hr*.3} ${d.hr*.4} ${d.hr*.6} 0" fill="none" stroke="${C.br}" stroke-width="1.5" stroke-linecap="round"/>`:`<path d="M${-d.hr*.25} ${hy+d.hr*.4} l${d.hr*.25} ${d.hr*.15} l${d.hr*.25} ${-d.hr*.15}" fill="none" stroke="${C.br}" stroke-width="1.3" stroke-linecap="round"/>`;
+ const nose=`<polygon points="${-2.5},${hy+d.hr*.15} ${2.5},${hy+d.hr*.15} 0,${hy+d.hr*.35}" fill="${C.bur}"/>`;
+ const stripes=type=='orange'?`<path d="M-5 ${hy-d.hr*.9} v5 M0 ${hy-d.hr} v5 M5 ${hy-d.hr*.9} v5" stroke="${k.d}" stroke-width="2" stroke-linecap="round"/>`:type=='cream'?`<circle cx="${-d.hr*.5}" cy="${hy-d.hr*.5}" r="4" fill="${k.d}"/>`:'';
+ return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${flip?-s:s} ${s})">
+  <ellipse cx="0" cy="1" rx="${d.bw*.9}" ry="3" fill="#0002"/>
+  ${shapes('f')}<g transform="translate(2.2 -1.6)">${shapes('s')}</g>
+  ${stripes}${eye(-d.hr*.42)}${eye(d.hr*.42)}${nose}${mouth}</g>`;
+}
+const tree=(x,y,s=1,c=C.teal,dk=C.dtl)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-30" width="8" height="30" fill="${C.br}"/><polygon points="-26,-26 26,-26 0,-78" fill="${c}"/><polygon points="-20,-52 20,-52 0,-96" fill="${dk}" opacity=".9"/><polygon points="-26,-26 26,-26 0,-78" fill="none" stroke="${C.br}" stroke-width="1.5" transform="translate(2 -1.5)"/></g>`;
+const lolli=(x,y,s=1,c=C.oli)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-34" width="6" height="34" fill="${C.br}"/><circle cx="0" cy="-48" r="22" fill="${c}"/><circle cx="0" cy="-48" r="22" fill="none" stroke="${C.br}" stroke-width="1.5" transform="translate(2.5 -1.5)"/></g>`;
+const hill=(y,c,amp=18,ph=0)=>`<path d="M0 ${y} q60 ${-amp} 120 0 t120 0 t120 0 t120 0 V270 H0 Z" fill="${c}" transform="translate(${ph} 0)"/>`;
+const sun=(x,y,r,c=C.bur)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${C.br}" stroke-width="1.5" transform="translate(3 -2)"/>`;
+const arrow=(x1,y1,x2,y2,c='#B02A1C')=>{const a=Math.atan2(y2-y1,x2-x1),h=7;return `<g stroke="${c}" stroke-width="3" fill="${c}" opacity=".9"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><polygon points="${x2},${y2} ${x2-h*Math.cos(a-.5)},${y2-h*Math.sin(a-.5)} ${x2-h*Math.cos(a+.5)},${y2-h*Math.sin(a+.5)}" stroke="none"/></g>`};
+const speed=(x,y,n=3)=>Array.from({length:n},(_,i)=>`<line x1="${x}" y1="${y+i*9}" x2="${x+26}" y2="${y+i*9}" stroke="${C.br}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`).join('');
+const bee=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="0" cy="0" rx="8" ry="5.5" fill="${C.mus}" stroke="${C.br}" stroke-width="1.2"/><path d="M-2 -5 v10 M3 -5 v10" stroke="${C.br}" stroke-width="2"/><ellipse cx="-2" cy="-8" rx="4" ry="3" fill="#fff" opacity=".85"/></g>`;
+const shadow='<rect width="480" height="270" fill="url(#grain)" opacity=".18"/>';
+const defs=`<defs><pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#4A3025"/><circle cx="4" cy="4" r=".5" fill="#4A3025"/></pattern></defs>`;
+const wrap=(inner)=>`<svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg">${defs}${inner}${shadow}</svg>`;
+
+const shots=[
+{t:'0:00–0:04',len:'4 วิ',cam:'Wide shot ค่อย ๆ แพนขวาตามแมว',
+ img:()=>wrap(`<rect width="480" height="270" fill="${C.sky}"/>${sun(370,92,42)}${hill(190,C.oli,22)}${hill(215,C.dol,16,-50)}${tree(60,200,1.1)}${lolli(130,200,.9)}${tree(250,196,.8,C.oli,C.dol)}${tree(420,205,1.2)}<rect y="225" width="480" height="45" fill="${C.br}"/>${cat(150,250,1.1,'cream','open')}${cat(235,250,1.15,'grey','open')}${cat(320,250,1.3,'orange','sleep')}${arrow(60,150,130,150)}`),
+ act:'พระอาทิตย์ขึ้นหลังป่า แมว 3 ตัวเดินเรียงแถวเข้าฉากจากซ้าย: ฟูนำหน้ากระโดดเด้ง เทาเดินตรงระมัดระวัง ส้มเดินสุดท้ายตาปรือ ๆ หัวกระเดือก',
+ gag:'ส้มเดินเฉื่อย ตัวเด้งขึ้นลงช้ากว่าตัวอื่นครึ่งจังหวะ',sfx:'ดนตรีแจ๊สเบา ๆ เริ่มขึ้น เสียงฝีเท้าตุ๊บ ๆ'},
+{t:'0:04–0:08',len:'4 วิ',cam:'Medium shot นิ่ง แล้วดันเข้าเล็กน้อย',
+ img:()=>wrap(`<rect width="480" height="270" fill="${C.sky}"/>${hill(215,C.oli,14)}<rect y="228" width="480" height="42" fill="${C.br}"/><rect x="40" y="0" width="38" height="230" fill="${C.br}"/><circle cx="60" cy="40" r="80" fill="${C.teal}"/><circle cx="60" cy="40" r="80" fill="none" stroke="${C.br}" stroke-width="1.5" transform="translate(3 -2)"/>${cat(200,250,1.7,'orange','sleep')}<text x="225" y="150" font-size="18" fill="${C.br}" font-weight="700">z z</text>${cat(330,250,1.3,'grey','worry',true)}${cat(415,250,1.2,'cream','wow',true)}<circle cx="190" cy="95" r="6" fill="${C.mus}"/><rect x="225" y="40" width="22" height="30" fill="#EAD9A8" stroke="${C.br}" stroke-width="1.5" rx="4" transform="rotate(20 235 55)"/>${arrow(190,60,196,88)}`),
+ act:'ส้มงีบอยู่ใต้ต้นไม้ใหญ่ ฟูชี้ขึ้นไปบนกิ่ง ลูกโอ๊คหล่นใส่หัวส้ม "ป๊อก!" ตามด้วยม้วนแผนที่หล่นลงมาตกบนตัก',
+ gag:'ส้มลืมตาข้างเดียว มองม้วนกระดาษ แล้วหลับต่อ ฟูกับเทาต้องช่วยกันปลุก',sfx:'ป๊อก! + เสียงสไลด์ขึ้นลง'},
+{t:'0:08–0:12',len:'4 วิ',cam:'Close-up แผนที่ จากนั้นดึงกลับเห็นหัวทั้ง 3',
+ img:()=>wrap(`<rect width="480" height="270" fill="#C9A66B"/><rect x="60" y="25" width="360" height="190" fill="#F1E2BF" stroke="${C.br}" stroke-width="3" rx="6"/><path d="M95 185 q40 -60 90 -20 t100 -10 t90 -70" fill="none" stroke="${C.bur}" stroke-width="4" stroke-dasharray="9 8"/>${tree(130,110,.35)}${tree(220,135,.3)}<rect x="270" y="150" width="60" height="20" fill="${C.teal}" opacity=".6" rx="4"/><g transform="translate(375 78)"><path d="M-14 -14 L14 14 M14 -14 L-14 14" stroke="${C.bur}" stroke-width="8" stroke-linecap="round"/></g><g transform="translate(375 130)"><ellipse rx="16" ry="8" fill="${C.mus}"/><polygon points="14,0 26,-8 26,8" fill="${C.mus}"/><circle cx="-8" cy="-2" r="2" fill="${C.br}"/></g>${cat(100,285,1.4,'orange','wow')}${cat(240,285,1.4,'grey','happy')}${cat(380,285,1.4,'cream','wow')}`),
+ act:'แผนที่เส้นประเดินจากแมวไปที่กากบาท ข้างกากบาทมีรูปปลา เทาชี้เส้นทาง ฟูกระโดดดีใจ ตาส้มเปลี่ยนเป็นรูปปลา แล้วลุกขึ้นทันที',
+ gag:'ส้มที่เพิ่งง่วงกลับตาสว่างทันทีที่เห็นรูปปลา',sfx:'ปิ๊ง! (เสียงไอเดีย) แล้วดนตรีเร็วขึ้นนิดหน่อย'},
+{t:'0:12–0:17',len:'5 วิ',cam:'Tracking shot ด้านข้าง พื้นหลังเลื่อนเป็นชั้น (parallax)',
+ img:()=>wrap(`<rect width="480" height="270" fill="${C.sky}"/>${sun(90,70,30,C.mus)}${hill(165,C.oli,30,-20)}${hill(195,C.dol,24,-80)}${tree(80,205,.7)}${tree(300,200,.8,C.oli,C.dol)}${lolli(430,205,.8)}<rect y="228" width="480" height="42" fill="${C.br}"/>${cat(330,252,1,'cream','happy')}${cat(250,252,1.1,'grey','open')}${cat(150,252,1.25,'orange','worry')}<path d="M165 196 q-4 6 0 10 q4 -4 0 -10" fill="#6EC3E8"/>${arrow(60,120,130,120)}${speed(60,150)}`),
+ act:'ทั้ง 3 เดินข้ามเนินเขาและต้นไม้ ฟูวิ่งนำหน้า เทาเดินตามพลางดูแผนที่ ส้มช้าลงเรื่อย ๆ มีเหงื่อหยดหนึ่งเม็ด',
+ gag:'ฟูวิ่งกลับมาดึงหางส้มให้เดินเร็วขึ้น ส้มถูกลากเหมือนกระสอบ',sfx:'ดนตรีจังหวะเดิน'},
+{t:'0:17–0:23',len:'6 วิ',cam:'Medium wide ด้านข้าง ติดกล้องนิ่ง',
+ img:()=>wrap(`<rect width="480" height="270" fill="${C.sky}"/>${hill(150,C.oli,16)}<rect y="185" width="480" height="85" fill="${C.teal}"/><path d="M0 205 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fff6" stroke-width="3"/><rect x="0" y="170" width="95" height="100" fill="${C.dol}"/><rect x="385" y="170" width="95" height="100" fill="${C.dol}"/><g transform="rotate(-9 240 165)"><rect x="70" y="150" width="340" height="24" rx="12" fill="#8A5A3A" stroke="${C.br}" stroke-width="2.5"/></g>${cat(110,170,.9,'cream','happy')}${cat(215,150,1.1,'grey','worry')}${cat(340,160,1.35,'orange','open',true,-9)}${arrow(400,60,360,98)}<text x="365" y="52" font-size="14" fill="#B02A1C" font-weight="700">ท่อนไม้เอียง = กระดานหก</text>`),
+ act:'ลำธารขวางทาง มีท่อนไม้ทอดข้าม ฟูกระโดดข้ามสบาย ๆ เทาก้าวทีละก้าวตัวสั่น ส้มก้าวขึ้นปลายอีกด้านท่อนไม้เอียง กลายเป็นกระดานหก เทากระเด็นขึ้นไปเกาะกิ่งไม้ แล้วค่อย ๆ หย่อนลงฝั่งตรงข้าม',
+ gag:'เทาลอยค้างกลางอากาศแล้วหลับตาปี๋ ส้มเดินต่อโดยไม่รู้ตัว',sfx:'บอยอิ้ง ๆ ตอนท่อนไม้เอียง ตุ๊บเบา ๆ ตอนเทาลงพื้น'},
+{t:'0:23–0:28',len:'5 วิ',cam:'แพนตามแมวขวา → ซ้าย แล้วหมุนกล้องเข้า (วิ่งเข้าหาจอ)',
+ img:()=>wrap(`<rect width="480" height="270" fill="${C.sky}"/>${hill(190,C.oli,20)}${tree(60,215,1)}<g transform="translate(400 80)"><rect x="-6" y="0" width="12" height="140" fill="${C.br}" transform="translate(0 0)"/><circle cx="0" cy="0" r="46" fill="${C.dol}"/></g><g transform="translate(400 70)"><polygon points="-14,-12 0,-22 14,-12 14,6 0,16 -14,6" fill="${C.mus}" stroke="${C.br}" stroke-width="2"/></g>${bee(330,60,-20)}${bee(290,100,10)}${bee(260,70,-5)}${bee(310,130,20)}<rect y="228" width="480" height="42" fill="${C.br}"/>${cat(120,252,1.0,'orange','wow',true)}${cat(190,252,1.1,'grey','wow',true)}${cat(255,252,.95,'cream','happy',true)}${speed(40,200)}${arrow(110,150,50,150)}`),
+ act:'ส้มได้กลิ่นน้ำผึ้งจากรังบนต้นไม้ เลียริมฝีปาก แอบเข้าไปแตะ ฝูงผึ้งสีเหลืองตัวตลกบินออกมา ทั้ง 3 ตัววิ่งหนีเข้าหากล้อง ส้มวิ่งขาปั่นเป็นวงกลม',
+ gag:'ส้มวิ่งเร็วกว่าเพื่อนเป็นครั้งแรกในเรื่อง เพราะมีผึ้งไล่หลัง',sfx:'บึ้งงงง (ผึ้ง) + ดนตรีวิ่งไล่ล่าเร็วขึ้น ไม่น่ากลัว'},
+{t:'0:28–0:32',len:'4 วิ',cam:'Medium shot นิ่ง',
+ img:()=>wrap(`<rect width="480" height="270" fill="${C.sky}"/>${hill(200,C.oli,12)}<rect y="228" width="480" height="42" fill="${C.br}"/><ellipse cx="240" cy="205" rx="150" ry="70" fill="${C.dol}"/><ellipse cx="240" cy="205" rx="150" ry="70" fill="none" stroke="${C.br}" stroke-width="2" transform="translate(3 -2)"/><g><circle cx="190" cy="180" r="4" fill="#fff"/><circle cx="204" cy="180" r="4" fill="#fff"/><circle cx="190" cy="180" r="1.8" fill="${C.br}"/><circle cx="204" cy="180" r="1.8" fill="${C.br}"/><circle cx="235" cy="165" r="4" fill="#fff"/><circle cx="249" cy="165" r="4" fill="#fff"/><circle cx="235" cy="165" r="1.8" fill="${C.br}"/><circle cx="249" cy="165" r="1.8" fill="${C.br}"/><circle cx="285" cy="185" r="4" fill="#fff"/><circle cx="299" cy="185" r="4" fill="#fff"/><circle cx="285" cy="185" r="1.8" fill="${C.br}"/><circle cx="299" cy="185" r="1.8" fill="${C.br}"/></g>${bee(60,60,10)}${bee(100,40,-10)}${arrow(150,45,420,45)}`),
+ act:'ทั้ง 3 มุดเข้าพุ่มไม้ เห็นแต่ตาสามคู่โผล่ออกมา ฝูงผึ้งบินผ่านหัวไปทางขวาจอ แล้วออกจากเฟรม ตาทั้งสามคู่เหลือบมองตามผึ้ง แล้วโผล่หัวออกมาพ่นลมหายใจโล่งอก',
+ gag:'ตาของส้มโผล่มาช้ากว่าเพื่อนครึ่งวินาที',sfx:'เงียบลงเหลือแต่ดนตรีเบา ๆ แล้วถอนใจ "ฮู่ว"'},
+{t:'0:32–0:37',len:'5 วิ',cam:'Medium wide ดันกล้องเข้าช้า ๆ หา',
+ img:()=>wrap(`<rect width="480" height="270" fill="${C.sky}"/>${hill(185,C.oli,16)}${tree(40,215,.8)}${tree(440,215,.9,C.oli,C.dol)}<rect y="215" width="480" height="55" fill="#B9855A"/><g transform="translate(240 222)"><path d="M-12 -10 L12 10 M12 -10 L-12 10" stroke="${C.bur}" stroke-width="5" opacity=".0"/></g><ellipse cx="240" cy="232" rx="55" ry="14" fill="${C.br}"/><path d="M200 210 q10 -50 20 0 M255 205 q12 -55 24 0" fill="none" stroke="#8A5A3A" stroke-width="5" stroke-linecap="round"/>${cat(160,250,.95,'cream','open')}<rect x="168" y="190" width="3" height="40" fill="${C.br}" transform="rotate(-25 169 230)"/>${cat(330,250,1.05,'grey','open',true)}${cat(420,250,1.2,'orange','sleep',true)}<text x="215" y="170" font-size="26" fill="${C.bur}" font-weight="800">X</text>`),
+ act:'ฟูเห็นกากบาทบนพื้นใต้ต้นไม้เล็ก ๆ รีบขุด ดินกระจาย เทาขุดตาม ส้มนั่งดู เอาแก้มพิงฝ่ามือ จากนั้นจอบของฟูกระแทกวัตถุแข็ง "ก๊อก!"',
+ gag:'ดินกระเด็นทับหัวส้มจนเป็นกองเล็ก ๆ ส้มไม่ขยับเลย',sfx:'ขุดดินเป็นจังหวะ + เสียงเคาะ ก๊อก! แล้วดนตรีหยุดสั้น ๆ'},
+{t:'0:37–0:42',len:'5 วิ',cam:'Close-up หีบ แล้วตัดมุมเห็นหน้า 3 ตัวอ้าปากค้าง',
+ img:()=>wrap(`<rect width="480" height="270" fill="${C.br}"/><g opacity=".85"><polygon points="240,150 90,0 160,0" fill="${C.mus}"/><polygon points="240,150 200,0 280,0" fill="#F4D26A"/><polygon points="240,150 320,0 390,0" fill="${C.mus}"/></g><rect x="150" y="150" width="180" height="85" rx="6" fill="#8A5A3A" stroke="${C.br}" stroke-width="3"/><rect x="150" y="150" width="180" height="16" fill="${C.mus}"/><rect x="228" y="170" width="24" height="30" fill="${C.mus}" stroke="${C.br}" stroke-width="2"/><path d="M150 150 q90 -70 180 0" fill="#A57045" stroke="${C.br}" stroke-width="3"/><circle cx="240" cy="132" r="26" fill="#F8E27A"/>${cat(70,290,1.6,'orange','wow')}${cat(240,300,1.5,'grey','wow')}${cat(410,290,1.6,'cream','wow')}`),
+ act:'ทั้ง 3 ตัวช่วยกันงัดหีบสมบัติ ฝาเปิด แสงสีทองพุ่งขึ้น กล้องตัดไปที่หน้าสามตัวอ้าปากค้าง ตาเป็นประกาย',
+ gag:'ส้มพยายามจะตื่นเต้น แต่ท่าทางยังดูเฉื่อย ๆ สไตล์การ์ฟิลด์',sfx:'ตะลัน! (ฮาร์ปไล่ขึ้น) + แสงวิบวับ'},
+{t:'0:42–0:45',len:'3 วิ',cam:'Wide shot ถอยกล้องออก ปิดด้วยวงกลมหุบ (iris out)',
+ img:()=>wrap(`<rect width="480" height="270" fill="#F2B96B"/>${sun(240,140,110,C.bur)}${hill(205,C.dol,18)}<rect y="228" width="480" height="42" fill="${C.br}"/><g transform="translate(240 200)"><ellipse rx="52" ry="26" fill="${C.mus}" stroke="${C.br}" stroke-width="2.5"/><polygon points="48,0 82,-24 82,24" fill="${C.mus}" stroke="${C.br}" stroke-width="2.5"/><circle cx="-30" cy="-5" r="5" fill="${C.br}"/><path d="M-10 -22 q8 20 0 44 M12 -22 q8 20 0 44" stroke="${C.bur}" stroke-width="3" fill="none"/></g>${cat(130,252,1.1,'grey','happy')}${cat(350,252,1.0,'cream','happy',true)}${cat(240,252,1.4,'orange','happy')}<path d="M0 0 H480 V270 H0Z M240 135 m-95 0 a95 95 0 1 0 190 0 a95 95 0 1 0 -190 0" fill="${C.br}" fill-rule="evenodd" opacity=".3"/>`),
+ act:'ในหีบเป็น "ปลาทองคำตัวใหญ่" ส้มกอดปลาแน่น เทากับฟูหัวเราะอยู่ข้าง ๆ พระอาทิตย์ตก กล้องถอยออกแล้ววงกลมค่อย ๆ หุบเข้า',
+ gag:'ส้มแอบเลียปลาทอง แล้วทำหน้าผิดหวังเล็กน้อย ก่อนกอดต่อ',sfx:'ดนตรีจบแบบสนุก ปิดด้วย "ติ๊ง!" เบา ๆ'}
+];
+const g=document.getElementById('grid');
+g.innerHTML=shots.map((s,i)=>`<div class="shot">${s.img()}<div class="meta"><b class="t">ช็อต ${i+1}</b><b>${s.t}</b> (${s.len})
+<div class="row"><span class="k">กล้อง:</span> ${s.cam}</div>
+<div class="row"><span class="k">เหตุการณ์:</span> ${s.act}</div>
+<div class="row"><span class="k">มุกตลก:</span> ${s.gag}</div>
+<div class="row"><span class="k">เสียง:</span> ${s.sfx}</div></div></div>`).join('');
+</script></body></html>
